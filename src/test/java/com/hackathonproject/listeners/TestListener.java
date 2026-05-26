@@ -1,5 +1,6 @@
 package com.hackathonproject.listeners;
 
+import com.aventstack.extentreports.Status;
 import com.hackathonproject.base.BaseTest;
 import com.hackathonproject.util.ExtentUtil;
 import com.hackathonproject.util.ScreenshotUtil;
@@ -18,6 +19,7 @@ public class TestListener implements ITestListener {
     @Override
     public void onStart(ITestContext context) {
         log.info("========== TEST SUITE STARTED: {} ==========", context.getName());
+        ExtentUtil.initReport();           // <-- ADDED
     }
 
     @Override
@@ -32,17 +34,20 @@ public class TestListener implements ITestListener {
     @Override
     public void onTestStart(ITestResult result) {
         log.info(">>> TEST STARTED: {}", result.getName());
+        ExtentUtil.createTest(result.getName());   // <-- ADDED
     }
 
     @Override
     public void onTestSuccess(ITestResult result) {
         log.info("✔ TEST PASSED: {}", result.getName());
+        ExtentUtil.getTest().log(Status.PASS, "Test passed");   // <-- ADDED
     }
 
     @Override
     public void onTestFailure(ITestResult result) {
         log.error("✘ TEST FAILED: {}", result.getName());
         log.error("Reason: {}", result.getThrowable().getMessage());
+        ExtentUtil.getTest().log(Status.FAIL, result.getThrowable());   // <-- ADDED
         try {
             if (BaseTest.getDriver() != null) {
                 ScreenshotUtil.takeScreenshot(BaseTest.getDriver(), "FAILED_" + result.getName());
@@ -55,5 +60,6 @@ public class TestListener implements ITestListener {
     @Override
     public void onTestSkipped(ITestResult result) {
         log.warn("⚠ TEST SKIPPED: {}", result.getName());
+        ExtentUtil.getTest().log(Status.SKIP, "Test skipped");   // <-- ADDED
     }
 }
